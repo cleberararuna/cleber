@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S.O.S. - Sistema de Ordem e Serviços</title>
+    <style>
+        :root { --primary: #0f172a; --accent: #2563eb; --accent-green: #16a34a; --bg: #f1f5f9; --text: #1e293b; }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); margin: 0; padding: 10px; color: var(--text); padding-bottom: 80px; }
+        .container { max-width: 650px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); }
+        
+        /* HEADER E LOGO */
+        .header { text-align: center; margin-bottom: 25px; border-bottom: 2px solid #e2e8f0; padding-bottom: 15px; }
+        .logo-placeholder { max-width: 150px; height: auto; margin-bottom: 10px; }
+        h1 { color: var(--primary); font-size: 1.6rem; margin: 0; }
+        .app-subtitle { font-size: 0.9rem; color: #64748b; margin-top: 5px; }
+
+        /* SEÇÕES E ESTILOS GERAIS */
+        .section-title { font-weight: 700; color: var(--accent); margin-top: 25px; margin-bottom: 12px; font-size: 1.1rem; text-transform: uppercase; letter-spacing: 0.5px; border-left: 4px solid var(--accent); padding-left: 10px; }
+        label { display: block; font-size: 0.85rem; margin-top: 10px; color: #475569; font-weight: 600; }
+        input, select, textarea { width: 100%; padding: 12px; margin-top: 5px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; font-size: 1rem; background: #fff; color: var(--text); }
+        input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+        
+        /* CHECKLIST */
+        .checklist-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+        @media(min-width: 480px) { .checklist-grid { grid-template-columns: 1fr 1fr; } }
+        .checklist-item { background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .checklist-item span { font-size: 0.9rem; font-weight: 500; display: block; margin-bottom: 5px; }
+        .checklist-item select { padding: 8px; font-size: 0.9rem; margin-top: 0; }
+
+        /* ÁREA DE MATERIAIS E ORÇAMENTO */
+        .material-row { display: grid; grid-template-columns: 2fr 1fr 1fr 40px; gap: 8px; margin-bottom: 8px; align-items: center; }
+        .material-row input { padding: 10px; font-size: 0.9rem; }
+        .btn-add-material { background: #f1f5f9; color: var(--accent); border: 1px dashed var(--accent); padding: 10px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; margin-top: 10px; width: auto; display: inline-block; }
+        .btn-add-material:hover { background: #e0f2fe; }
+        .btn-remove-material { background: #fee2e2; color: #ef4444; border: none; padding: 10px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+        
+        .total-container { margin-top: 20px; background: var(--primary); color: white; padding: 15px; border-radius: 8px; text-align: right; }
+        .total-label { font-size: 1rem; opacity: 0.8; }
+        .total-value { font-size: 1.8rem; font-weight: 800; color: #4ade80; }
+
+        /* ASSINATURA */
+        canvas { border: 2px dashed #cbd5e1; width: 100%; height: 130px; border-radius: 8px; background: #fff; margin-top: 10px; cursor: crosshair; }
+        .btn-clear { background: #64748b; color: white; border: none; padding: 8px 15px; border-radius: 6px; font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-top: 8px; display: inline-block; width: auto; }
+
+        /* BOTÃO FLUTUANTE FINALIZAR */
+        .footer-action { position: fixed; bottom: 0; left: 0; width: 100%; background: #fff; padding: 15px; box-shadow: 0 -5px 15px rgba(0,0,0,0.05); box-sizing: border-box; text-align: center; z-index: 100; }
+        .btn-submit { max-width: 600px; margin: 0 auto; background: var(--accent-green); color: white; border: none; padding: 15px; border-radius: 10px; font-size: 1.1rem; font-weight: 700; cursor: pointer; display: block; width: 100%; }
+        .btn-submit:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* ESTILOS PARA IMPRESSÃO / PDF */
+        @media print {
+            body { background: white; padding: 0; }
+            .container { box-shadow: none; border: none; padding: 0; }
+            .footer-action, .btn-add-material, .btn-remove-material, .btn-clear, .material-row input[type="number"] { display: none !important; }
+            .section-title { border-left: none; padding-left: 0; color: #000; border-bottom: 2px solid #ccc; padding-bottom: 5px; }
+            input, select, textarea { border: none; padding: 0; margin-top: 2px; font-size: 1rem; background: transparent; }
+            .checklist-item { border: none; background: transparent; padding: 5px 0; }
+            .material-row { grid-template-columns: 3fr 1fr 1fr; border-bottom: 1px solid #eee; padding: 5px 0; }
+            .total-container { background: #eee; color: #000; border: 1px solid #ccc; }
+            .total-value { color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <!-- SUBSTITUA O LINK ABAIXO PELA URL DA SUA LOGO ONLINE -->
+        <img src="INSIRA_AQUI_O_LINK_DA_SUA_LOGO" alt="Logo Empresa" class="logo-placeholder" onerror="this.style.display='none'; document.getElementById('company-name-fallback').style.display='block';">
+        <h1 id="company-name-fallback" style="display:none;">SUA EMPRESA AQUI</h1>
+        <div class="app-subtitle">Ordem de Serviço e Orçamento Técnico</div>
+    </div>
+    
+    <form id="osForm">
+        <!-- 1. DADOS -->
+        <div class="section-title">1. Identificação</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div>
+                <label>Data:</label>
+                <input type="date" id="dataOS" required>
+            </div>
+            <div>
+                <label>OS Nº:</label>
+                <input type="text" id="numeroOS" placeholder="Ex: 1001">
+            </div>
+        </div>
+        
+        <label>Cliente / Condomínio:</label>
+        <input type="text" id="cliente" required placeholder="Ex: Condomínio Jardins">
+        
+        <label>Endereço do Local:</label>
+        <input type="text" id="endereco" placeholder="Rua, Número, Bairro...">
+
+        <label>Técnico Responsável:</label>
+        <input type="text" id="tecnico" required placeholder="Seu Nome">
+
+        <label>Tipo de Atendimento:</label>
+        <select id="tipoServico">
+            <option>Instalação Nova</option>
+            <option>Manutenção Preventiva</option>
+            <option>Manutenção Corretiva (Chamado)</option>
+            <option>Vistoria e Orçamento</option>
+        </select>
+
+        <!-- 2. CHECKLIST COMPLETO -->
+        <div class="section-title">2. Checklist Técnico</div>
+        
+        <div class="checklist-grid">
+            <!-- Fiação e Redes -->
+            <div class="checklist-item">
+                <span>Cabeamento Estruturado (UTP)</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Pontos de Rede / Tomadas RJ45</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Switch / Patch Panel / Rack</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Fiação de Alimentação / Elétrica</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+
+            <!-- Controle de Acesso -->
+            <div class="checklist-item">
+                <span>Leitor Biométrico / Tag RFID</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Fechadura Eletroímã / Solenóide</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Central de Comando / Módulo</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Botoeira de Saída / Interfone</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Mola Hidráulica da Porta</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Nobreak / Bateria de Backup</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+
+            <!-- Segurança Eletrônica -->
+            <div class="checklist-item">
+                <span>Câmeras CFTV / Imagem</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+            <div class="checklist-item">
+                <span>Gravador DVR / NVR</span>
+                <select><option>OK</option><option>Defeito</option><option>N/A</option></select>
+            </div>
+        </div>
+
+        <!-- 3. RELATÓRIO TÉCNICO -->
+        <div class="section-title">3. Descrição do Serviço</div>
+        <textarea id="observacoes" rows="4" placeholder="Detalhe o que foi feito ou o diagnóstico do problema..."></textarea>
+
+        <!-- 4. ORÇAMENTO DE MATERIAIS -->
+        <div class="section-title">4. Orçamento de Materiais e Peças</div>
+        <div id="materiaisContainer">
+            <div class="material-row header-row" style="font-weight:bold; font-size:0.8rem; color:#64748b; border-bottom:1px solid #e2e8f0; padding-bottom:5px;">
+                <div>Item/Descrição</div>
+                <div>Qtd</div>
+                <div>V.Unit (R$)</div>
+                <div></div>
+            </div>
+            <!-- As linhas de materiais serão adicionadas aqui via JS -->
+        </div>
+        <button type="button" class="btn-add-material" onclick="addMaterialRow()">+ Adicionar Material</button>
+
+        <label>Valor da Mão de Obra (R$):</label>
+        <input type="number" id="valorMaoDeObra" placeholder="0.00" oninput="calculateTotal()">
+
+        <div class="total-container">
+            <div class="total-label">Total Geral do Orçamento</div>
+            <div class="total-value" id="totalGeral">R$ 0,00</div>
+        </div>
+
+        <!-- 5. ASSINATURA -->
+        <div class="section-title">5. Validação e Aceite</div>
+        <label>Assinatura do Cliente:</label>
+        <canvas id="signature-pad"></canvas>
+        <button type="button" class="btn-clear" onclick="clearSignature()">Limpar Assinatura</button>
+    </form>
+</div>
+
+<!-- Barra de Ação Flutuante -->
+<div class="footer-action">
+    <button type="submit" form="osForm" class="btn-submit">Gerar PDF / Imprimir OS</button>
+</div>
+
+<script>
+    // Configura data atual automaticamente
+    document.getElementById('dataOS').valueAsDate = new Date();
+
+    // --- Lógica de Materiais e Orçamento ---
+    function addMaterialRow() {
+        const container = document.getElementById('materiaisContainer');
+        const row = document.createElement('div');
+        row.className = 'material-row';
+        row.innerHTML = `
+            <input type="text" placeholder="Ex: Cabo UTP Cat5e (m)" class="mat-desc">
+            <input type="number" placeholder="1" class="mat-qtd" oninput="calculateTotal()">
+            <input type="number" placeholder="0.00" class="mat-unit" oninput="calculateTotal()">
+            <button type="button" class="btn-remove-material" onclick="removeRow(this)">X</button>
+        `;
+        container.appendChild(row);
+    }
+
+    function removeRow(btn) {
+        btn.closest('.material-row').remove();
+        calculateTotal();
+    }
+
+    function calculateTotal() {
+        let totalMateriais = 0;
+        const rows = document.querySelectorAll('.material-row:not(.header-row)');
+        
+        rows.forEach(row => {
+            const qtd = parseFloat(row.querySelector('.mat-qtd').value) || 0;
+            const unit = parseFloat(row.querySelector('.mat-unit').value) || 0;
+            totalMateriais += qtd * unit;
+        });
+
+        const maoDeObra = parseFloat(document.getElementById('valorMaoDeObra').value) || 0;
+        const totalGeral = totalMateriais + maoDeObra;
+
+        document.getElementById('totalGeral').innerText = totalGeral.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // Adiciona uma linha inicial
+    addMaterialRow();
+
+
+    // --- Lógica da Assinatura Digital ---
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    let writing = false;
+
+    // Ajusta o tamanho do Canvas para o elemento
+    function resizeCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        clearSignature(); // Limpa se redimensionar
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas(); // Chama inicialmente
+
+    const startDrawing = (e) => {
+        writing = true;
+        ctx.beginPath();
+        draw(e);
+    };
+    const stopDrawing = () => { writing = false; ctx.beginPath(); };
+    const draw = (e) => {
+        if (!writing) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = (e.clientX || e.touches[0].clientX) - rect.left;
+        const y = (e.clientY || e.touches[0].clientY) - rect.top;
+        
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#0f172a'; // Cor escura para contrato
+
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+    };
+
+    // Eventos Mouse e Touch
+    canvas.addEventListener('mousedown', startDrawing);
+    canvas.addEventListener('mouseup', stopDrawing);
+    canvas.addEventListener('mouseout', stopDrawing); // Para se sair do canvas
+    canvas.addEventListener('mousemove', draw);
+    
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDrawing(e); });
+    canvas.addEventListener('touchend', stopDrawing);
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e); });
+
+    function clearSignature() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    // --- Finalização ---
+    document.getElementById('osForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Processando Ordem de Serviço... Prepare-se para salvar o PDF.');
+        window.print(); // Abre a tela de impressão/salvar PDF do sistema
+    });
+</script>
+
+</body>
+</html>
